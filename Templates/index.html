@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>🎯 MEXT Study Planner</title>
+
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3176/3176363.png">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>🎯 MEXT Study Planner</h1>
+
+    <div class="stats">
+        <span>Selesai: {{ completed }}/{{ total }}</span>
+        <span>{{ progress }}%</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress" style="width: {{ progress }}%;"></div>
+    </div>
+
+    <div class="actions-top"> 
+        <a href="/clear_completed" class="clear-btn">🧹 Hapus yang selesai</a> 
+    </div>
+    
+    <div class="filters">
+    <a href="/?filter=all" class="filter {% if filter_type == 'all' %}active{% endif %}">Semua</a>
+    <a href="/?filter=pending" class="filter {% if filter_type == 'pending' %}active{% endif %}">Belum</a>
+    <a href="/?filter=done" class="filter {% if filter_type == 'done' %}active{% endif %}">Selesai</a>
+</div>
+
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-number">{{ total }}</div>
+        <div class="stat-label">Total</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">{{ pending }}</div>
+        <div class="stat-label">Belum</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">{{ completed }}</div>
+        <div class="stat-label">Selesai</div>
+    </div>
+</div>
+
+<div class="motivation">
+    {% if progress == 100 and total > 0 %}
+        🎉 Semua tugas selesai! Kerja bagus!
+    {% elif progress >= 50 %}
+        🚀 Kamu sudah lebih dari setengah jalan!
+    {% else %}
+        💪 Sedikit demi sedikit, tetap konsisten!
+    {% endif %}
+</div>
+
+    <form action="/add" method="POST" class="form">
+        <input type="text" name="task" id="taskInput" placeholder="Tulis tugas..." required>
+        <button type="submit">Tambah</button>
+    </form>
+
+    <ul class="task-list">
+        {% for task in tasks %}
+        <li class="{% if task.done %}done{% endif %}">
+
+    <div class="task-left">
+
+        <a href="/toggle/{{ task.id }}" class="check">
+            {% if task.done %}✔{% else %}○{% endif %}
+        </a>
+
+        <div class="move-buttons">
+            <a href="/move_up/{{ task.id }}">⬆️</a>
+            <a href="/move_down/{{ task.id }}">⬇️</a>
+        </div>
+
+        <span>{{ task.text }}</span>
+    </div>
+
+    <a href="/delete/{{ task.id }}" class="delete">🗑</a>
+
+</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<script>
+    // Fokus otomatis ke input saat halaman dibuka
+    document.getElementById('taskInput').focus();
+</script>
+
+</body>
+</html>
