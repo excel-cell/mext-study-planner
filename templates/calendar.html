@@ -60,7 +60,8 @@
 
                         {% set key = '%04d-%02d-%02d' % (year, month, day) %}
 
-                        <div class="calendar-cell {% if day == today %}today{% endif %}">
+                        <a href="{{ url_for('calendar_day', date_str=key) }}"
+   class="calendar-cell {% if day == today %}today{% endif %}">
 
     <span class="day-number">{{ day }}</span>
 
@@ -69,7 +70,7 @@
         <small>{{ task_map[key] }} tugas</small>
     {% endif %}
 
-</div>
+</a>
 
                     {% endif %}
 
