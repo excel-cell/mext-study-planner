@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistik - MEXT Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="stats-header">
+        <div>
+            <h1>📊 Statistik Belajar</h1>
+            <p>Ringkasan progres persiapan MEXT kamu</p>
+        </div>
+
+        <a href="/" class="dashboard-btn">🏠 Dashboard</a>
+    </div>
+
+    <!-- TOP CARDS -->
+    <div class="summary-grid">
+
+        <div class="summary-card blue">
+            <div class="summary-icon">📚</div>
+            <div class="summary-number">{{ total }}</div>
+            <div class="summary-label">Total Tugas</div>
+        </div>
+
+        <div class="summary-card green">
+            <div class="summary-icon">✅</div>
+            <div class="summary-number">{{ completed }}</div>
+            <div class="summary-label">Selesai</div>
+        </div>
+
+        <div class="summary-card red">
+            <div class="summary-icon">⏳</div>
+            <div class="summary-number">{{ total - completed }}</div>
+            <div class="summary-label">Belum</div>
+        </div>
+
+        <div class="summary-card purple">
+            <div class="summary-icon">🚀</div>
+            <div class="summary-number">{{ progress }}%</div>
+            <div class="summary-label">Progress</div>
+        </div>
+
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="stats-grid">
+
+        <!-- DONUT -->
+        <div class="chart-card">
+
+            <div class="card-title">
+                <span>🎯 Distribusi Tugas</span>
+                <span class="badge">Live</span>
+            </div>
+
+            <div class="chart-wrapper">
+                <canvas id="studyChart"></canvas>
+            </div>
+
+            <div class="chart-legend">
+    <div><span class="dot green"></span>Selesai</div>
+    <div><span class="dot red"></span>Belum</div>
+</div>
+
+        </div>
+
+        <!-- WEEKLY -->
+        <div class="chart-card">
+
+            <div class="card-title">
+                <span>📈 Aktivitas 7 Hari</span>
+                <span class="badge">Mingguan</span>
+            </div>
+
+            <div class="bars">
+
+    <div class="bar-col">
+        <div class="bar" style="height:35%"></div>
+        <span>Sen</span>
+    </div>
+
+    <div class="bar-col">
+        <div class="bar" style="height:55%"></div>
+        <span>Sel</span>
+    </div>
+
+    <div class="bar-col">
+        <div class="bar" style="height:72%"></div>
+        <span>Rab</span>
+    </div>
+
+    <div class="bar-col">
+        <div class="bar" style="height:48%"></div>
+        <span>Kam</span>
+    </div>
+
+    <div class="bar-col">
+        <div class="bar" style="height:88%"></div>
+        <span>Jum</span>
+    </div>
+
+    <div class="bar-col">
+        <div class="bar" style="height:60%"></div>
+        <span>Sab</span>
+    </div>
+
+    <div class="bar-col">
+        <div class="bar active" style="height:96%"></div>
+        <span>Min</span>
+    </div>
+
+</div>
+
+    <!-- BOTTOM STATS -->
+    <div class="bottom-stats">
+
+    <div class="bottom-card">
+        <div class="bottom-left">
+            <div class="bottom-icon">🔥</div>
+            <div>
+                <h3>Streak Saat Ini</h3>
+                <p>Konsistensi belajar harian</p>
+            </div>
+        </div>
+
+        <div class="bottom-value">0 Hari</div>
+    </div>
+
+    <div class="bottom-card">
+        <div class="bottom-left">
+            <div class="bottom-icon">⭐</div>
+            <div>
+                <h3>Pencapaian Bulan Ini</h3>
+                <p>Tugas yang berhasil diselesaikan</p>
+            </div>
+        </div>
+
+        <div class="bottom-value">{{ completed }}</div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const ctx = document.getElementById('studyChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Selesai', 'Belum'],
+            datasets: [{
+                data: [{{ completed }}, {{ total - completed }}],
+                backgroundColor: ['#22c55e', '#ef4444'],
+                borderWidth: 0,
+                hoverOffset: 14
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas Hari Ini</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="day-modal">
+
+        <div class="day-header">
+            <div>
+                <h1>📅 {{ date_str }}</h1>
+                <p>{{ tasks|length }} tugas pada tanggal ini</p>
+            </div>
+
+            <a href="/calendar" class="close-btn">✕</a>
+        </div>
+
+        <div class="day-task-list">
+
+            {% if tasks %}
+
+                {% for task in tasks %}
+
+                <div class="day-task-card">
+
+                    <div class="day-task-left">
+
+                        <div class="status-dot {% if task.done %}done{% endif %}"></div>
+
+                        <div>
+                            <h3 class="{% if task.done %}done-text{% endif %}">
+                                {{ task.text }}
+                            </h3>
+
+                            <small>
+                                {% if task.done %}
+                                    ✅ Selesai
+                                {% else %}
+                                    ⏳ Belum selesai
+                                {% endif %}
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="day-actions">
+                        <a href="/toggle/{{ task.id }}">✔</a>
+                        <a href="/delete/{{ task.id }}">🗑</a>
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-day">
+                    <div class="empty-icon">📭</div>
+                    <h3>Tidak ada tugas</h3>
+                    <p>Nikmati hari kosongmu 😎</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -4,13 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>🎯 MEXT Study Planner</title>
-
-    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3176/3176363.png">
+    <title>MEXT Study Planner</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 </head>
+
+</div>
 <body>
+    <div class="dashboard-layout">
+
+    </div>
+
+
+
+<aside class="sidebar">
+
+    <div class="profile">
+        <div class="avatar">{{ current_user.username[0]|upper }}</div>
+        <h3>{{ current_user.username }}</h3>
+        <p>MEXT Candidate 🇯🇵</p>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/" class="active">🏠 Dashboard</a>
+        <a href="/calendar">📅 Kalender</a>
+        <a href="/stats">📊 Statistik</a>
+        <a href="/logout">🚪 Logout</a>
+    </nav>
+
+</aside>
 
 <div class="container">
     <h1>🎯 MEXT Study Planner</h1>
@@ -20,36 +45,52 @@
         <span>{{ progress }}%</span>
     </div>
 
-    <div class="progress-bar">
-        <div class="progress" style="width: {{ progress }}%;"></div>
+
+<div class="progress-bar">
+    <div class="progress-fill" style="width: {{ progress }}%;"></div>
+</div>
+
+    <div class="streak-card">
+    <div class="streak-icon">🔥</div>
+
+    <div>
+        <div class="streak-number">{{ streak }} Hari</div>
+        <div class="streak-label">Belajar berturut-turut</div>
+    </div>
+</div>
+
+    <div class="actions-top">
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-number">{{ total }}</div>
+            <div class="summary-label">Total</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-number">{{ total - completed }}</div>
+            <div class="summary-label">Belum</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-number">{{ completed }}</div>
+            <div class="summary-label">Selesai</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-number">{{ progress }}%</div>
+            <div class="summary-label">Progress</div>
+        </div>
+
     </div>
 
-    <div class="actions-top"> 
-        <a href="/clear_completed" class="clear-btn">🧹 Hapus yang selesai</a> 
-    </div>
+</div>
+
+<div style="margin:18px 0;">
+    <a href="/clear_completed" class="clear-btn">🧹 Hapus yang selesai</a>
+</div>
     
-    <div class="filters">
-    <a href="/?filter=all" class="filter {% if filter_type == 'all' %}active{% endif %}">Semua</a>
-    <a href="/?filter=pending" class="filter {% if filter_type == 'pending' %}active{% endif %}">Belum</a>
-    <a href="/?filter=done" class="filter {% if filter_type == 'done' %}active{% endif %}">Selesai</a>
-</div>
-
-<div class="stats-cards">
-    <div class="stat-card">
-        <div class="stat-number">{{ total }}</div>
-        <div class="stat-label">Total</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-number">{{ pending }}</div>
-        <div class="stat-label">Belum</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-number">{{ completed }}</div>
-        <div class="stat-label">Selesai</div>
-    </div>
-</div>
 
 <div class="motivation">
     {% if progress == 100 and total > 0 %}
@@ -61,34 +102,64 @@
     {% endif %}
 </div>
 
-    <form action="/add" method="POST" class="form">
-        <input type="text" name="task" id="taskInput" placeholder="Tulis tugas..." required>
-        <button type="submit">Tambah</button>
-    </form>
+<form action="/add" method="POST" class="event-form">
 
-    <ul class="task-list">
-        {% for task in tasks %}
-        <li class="{% if task.done %}done{% endif %}">
+    <input type="text" name="task" placeholder="Tulis tugas..." required>
+
+    <input type="date" name="due_date">
+
+    <button type="submit">Tambah</button>
+
+</form>
+
+<ul>
+{% for task in tasks %}
+
+<li class="task-card {{ task.deadline_status }} {% if task.done %}completed{% endif %}">
 
     <div class="task-left">
 
-        <a href="/toggle/{{ task.id }}" class="check">
-            {% if task.done %}✔{% else %}○{% endif %}
+        <a href="/toggle/{{ task.id }}"
+           class="check {% if task.done %}done{% endif %}">
+            {% if task.done %}✓{% endif %}
         </a>
 
-        <div class="move-buttons">
-            <a href="/move_up/{{ task.id }}">⬆️</a>
-            <a href="/move_down/{{ task.id }}">⬇️</a>
-        </div>
+        <div class="task-content">
 
-        <span>{{ task.text }}</span>
+            <div class="task-title-row">
+                <span class="task-title {% if task.done %}done-text{% endif %}">
+                    📌 {{ task.text }}
+                </span>
+            </div>
+
+            <div class="task-meta">
+
+                {% if task.due_date %}
+    <span class="task-date">📅 {{ task.due_date }}</span>
+{% endif %}
+
+{% if task.deadline_text %}
+    <small class="deadline {{ task.deadline_status }}">
+        {{ task.deadline_text }}
+    </small>
+{% endif %}
+
+                {% if task.deadline_text %}
+                    <small class="deadline {{ task.deadline_status }}">
+                        {{ task.deadline_text }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+        </div>
     </div>
 
-    <a href="/delete/{{ task.id }}" class="delete">🗑</a>
-
+    <a href="/delete/{{ task.id }}" class="delete">✕</a>
 </li>
-        {% endfor %}
-    </ul>
+
+{% endfor %}
+</ul>
 </div>
 
 <script>
@@ -96,5 +167,16 @@
     document.getElementById('taskInput').focus();
 </script>
 
+<nav class="mobile-nav">
+    <a href="/" class="active">🏠<span>Home</span></a>
+    <a href="/calendar">📅<span>Kalender</span></a>
+    <a href="/stats">📊<span>Statistik</span></a>
+    <a href="/logout">🚪<span>Logout</span></a>
+</nav>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/static/sw.js');
+}
+</script>
 </body>
 </html>

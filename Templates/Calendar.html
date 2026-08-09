@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender - MEXT Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="profile">
+            <div class="avatar">{{ current_user.username[0]|upper }}</div>
+            <h3>{{ current_user.username }}</h3>
+            <p>MEXT Candidate 🇯🇵</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/">🏠 Dashboard</a>
+            <a href="/calendar" class="active">📅 Kalender</a>
+            <a href="/stats">📊 Statistik</a>
+            <a href="/logout">🚪 Logout</a>
+        </nav>
+
+    </aside>
+
+    <main class="container">
+
+        <div class="calendar-header">
+            <h1>📅 Kalender</h1>
+            <p>Deadline tugas bulan ini</p>
+        </div>
+
+        <div class="calendar-box">
+
+            <div class="calendar-month">
+                <button>‹</button>
+                <h2>{{ month }}/{{ year }}</h2>
+                <button>›</button>
+            </div>
+
+            <div class="calendar-grid calendar-days">
+                <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+            </div>
+
+            {% for week in cal %}
+            <div class="calendar-grid">
+
+                {% for day in week %}
+
+                    {% if day == 0 %}
+
+                        <div class="calendar-cell empty"></div>
+
+                    {% else %}
+
+                        {% set key = '%04d-%02d-%02d' % (year, month, day) %}
+
+{% set count = task_map.get(key, 0) %}
+
+<a href="{{ url_for('calendar_day', date_str=key) }}"
+   class="calendar-cell
+   {% if day == today %}today{% endif %}
+   {% if count > 0 %}has-task{% endif %}">
+
+    <span class="day-number">{{ day }}</span>
+
+    {% if count > 0 %}
+        <div class="task-dot"></div>
+        <small>{{ count }} tugas</small>
+    {% endif %}
+
+</a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</div>
+
+<nav class="mobile-nav">
+    <a href="/">🏠<span>Home</span></a>
+    <a href="/calendar" class="active">📅<span>Kalender</span></a>
+    <a href="/stats">📊<span>Statistik</span></a>
+    <a href="/logout">🚪<span>Logout</span></a>
+</nav>
+
+</body>
+</html>
