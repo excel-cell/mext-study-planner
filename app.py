@@ -7,6 +7,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from datetime import datetime
 import sqlite3
 from flask_login import login_user
+from abc import ABC, abstractmethod
 
 app = Flask(__name__)
 app.secret_key = 'mext-super-secret-key'
