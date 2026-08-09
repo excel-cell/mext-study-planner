@@ -139,12 +139,6 @@
     <span class="task-date">📅 {{ task.due_date }}</span>
 {% endif %}
 
-{% if task.deadline_text %}
-    <small class="deadline {{ task.deadline_status }}">
-        {{ task.deadline_text }}
-    </small>
-{% endif %}
-
                 {% if task.deadline_text %}
                     <small class="deadline {{ task.deadline_status }}">
                         {{ task.deadline_text }}
