@@ -60,21 +60,16 @@
 
                         {% set key = '%04d-%02d-%02d' % (year, month, day) %}
 
-{% set count = task_map.get(key, 0) %}
-
-<a href="{{ url_for('calendar_day', date_str=key) }}"
-   class="calendar-cell
-   {% if day == today %}today{% endif %}
-   {% if count > 0 %}has-task{% endif %}">
+                        <div class="calendar-cell {% if day == today %}today{% endif %}">
 
     <span class="day-number">{{ day }}</span>
 
-    {% if count > 0 %}
+    {% if key in task_map %}
         <div class="task-dot"></div>
-        <small>{{ count }} tugas</small>
+        <small>{{ task_map[key] }} tugas</small>
     {% endif %}
 
-</a>
+</div>
 
                     {% endif %}
 
